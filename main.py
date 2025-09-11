@@ -99,6 +99,16 @@ Save data to file.
 Read file and draw scatter plot
 
 """
+import json
+import os.path
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+if os.path.exists("budget.json"):
+    with open("budget.json", 'r') as f:
+        data = json.load(f)
+
 data = {
     "income": 0,
     "savings": 0,
@@ -130,6 +140,39 @@ while True:
             savings = data["savings"] = user_saving_amount
             balance -= savings
             print(f"your remaining balance is: {balance}")
+
+        elif user_choice == 3:
+            user_investment_amount = float(input("How much do you want to invest 💾: "))
+            investment = data["investment"] = user_investment_amount
+            balance -= investment
+            print(f"your remaining balance is: {balance}")
+
+        elif user_choice == 4:
+            user_items_bought = input("Enter the item name: ").upper()
+            user_expense_amount = float(input("Enter the amount: "))
+            balance -= user_expense_amount
+            expense_entry = {
+                "item": user_items_bought,
+                "price": user_expense_amount,
+                "balance": balance
+            }
+            data["expenses"].append(expense_entry)
+            print(f"your remaining balance is: {balance}")
+
+            with open("budget.json", "w") as f:
+                json.dump(data, f)
+
+        elif user_choice == 5:
+            if not data["expenses"]:
+                print("No expenses to show yet.")
+            else:
+                df = pd.DataFrame(data["expenses"])
+                print("\nExpenses Data: ")
+                print(df)
+                df.reset_index().plot(kind="scatter", x="index", y="price", title="Expense Amount")
+                plt.show()
+
+                df.plot(kind="line", x="item", y="balance", marker="o", title="Balance After Each Expense")
 
         elif user_choice == 6:
             print("Exiting... GoodBye! 👋")
