@@ -101,24 +101,117 @@ Read file and draw scatter plot
 """
 import json
 import os.path
-
 import pandas as pd
 import matplotlib.pyplot as plt
 
-if os.path.exists("budget.json"):
-    with open("budget.json", 'r') as f:
-        data = json.load(f)
+Data_files = "budget.json"
 
-data = {
-    "income": 0,
-    "savings": 0,
-    "investment": 0,
-    "expenses": [],
-    "Remaining-balance": 0
-}
+# Handling data
+def load_data():
+    """Load budget data from JSON file or initialize if missing"""
+    if os.path.exists(Data_files):
+        with open(Data_files, 'r') as f:
+            return json.load(f)
+    return {
+        "income": 0,
+        "savings": 0,
+        "investment": 0,
+        "expenses": [],
+        "Remaining-balance": 0
+    }
 
-print("\nWelcome to K-help me make monthly budget")
+def save_data(data):
+    """Save budget into JSON file"""
+    with open(Data_files, "w") as f:
+        json.dump(data, f, indent=4)
 
+# Menu Function
+def enter_income(data):
+    amount = float(input("Enter your total income: "))
+    data["income"] = amount
+    data["Remaining-balance"] = amount
+    print(f"Your initial Income is 📲: {amount}")
+    save_data(data)
+
+def add_saving(data):
+    amount = float(input("How much to you want to save 💾: "))
+    data["savings"] += amount
+    data["Remaining-balance"] -= amount
+    print(f"Your remaining balance is: {data['Remaining-balance']}")
+    save_data(data)
+
+def add_investment(data):
+    amount = float(input("How much do you want to invest 🧐:  "))
+    data["investment"] += amount
+    data["Remaining-balance"] -= amount
+    print(f"Your remaining balance is: {data["Remaining-balance"]}")
+    save_data(data)
+
+def add_expense(data):
+    item = input("Enter items name ㊠: ").upper()
+    price = float(input("Enter the amount: "))
+    data["Remaining-balance"] -= price
+    expense_entry = {"item": item, "price": price, "balance": data["Remaining-balance"]}
+    data["expenses"].append(expense_entry)
+    print(f"Your remaining balance is: {data['Remaining-balance']}")
+    save_data(data)
+
+def show_graph(data):
+    if not data["expenses"]:
+        print("No expense to show yet")
+        return
+
+    df = pd.DataFrame(data["expenses"])
+    print("\n Expenses Data: ")
+    print(df)
+
+    df.reset_index().plot(kind="scatter", x="index", y="price", title="Expense Amount")
+    plt.show()
+
+    df.plot(kind="line", x="items", y="balance", marker="o", title="Balance After Each Expense")
+    plt.show()
+
+# Main Program
+def main():
+    data = load_data()
+    print("\n Welcome to K-help me make monthly budget")
+
+    menu = ["Enter initial income", "Add saving", "Add investment", "Expense calculation", "Show graph", "Exit"]
+
+    while True:
+        try:
+            print("\n Enter your choice to start 🚀")
+            for i, option in enumerate(menu, start=1):
+                print(i,option)
+
+            chioce = int(input("\n Enter a number from 1-6 to start: "))
+
+            if chioce == 1:
+                enter_income(data)
+            elif chioce == 2:
+                add_saving(data)
+            elif chioce == 3:
+                add_investment(data)
+            elif chioce == 4:
+                add_expense(data)
+            elif chioce == 5:
+                show_graph(data)
+            elif chioce == 6:
+                print("Exiting..... Goodbye! 👋")
+                break
+            else:
+                print("Invalid choice. Please select 1-6")
+        except Exception as e:
+            print("Something went wrong: ", e)
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+#print("\nWelcome to K-help me make monthly budget")
+"""
 while True:
     try:
         display_choice = ["Enter initial income", "Add saving", "Add investment", "Expense calculation", "Show graph", "Exit"]
@@ -182,4 +275,5 @@ while True:
 
     except Exception as e:
         print("something went wrong: ", e)
+"""
 
